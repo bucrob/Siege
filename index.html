@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tom Clancy's Rainbow Six Siege</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', Arial, sans-serif;
+            background: radial-gradient(ellipse at center, #2a2a2a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+
+        .flash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1000;
+            transition: opacity 0.1s ease;
+        }
+
+        .flash-overlay.active {
+            opacity: 1;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .tom-clancy {
+            color: white;
+            font-size: 28px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .game-title {
+            color: white;
+            font-size: 82px;
+            font-weight: 900;
+            letter-spacing: 12px;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .rainbow-six {
+            color: white;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.3));
+        }
+
+        .divider {
+            width: 6px;
+            height: 90px;
+            background: linear-gradient(to bottom, #fff 0%, #ccc 50%, #fff 100%);
+            margin: 0 15px;
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .operator {
+            position: relative;
+            z-index: 5;
+            margin-top: 120px;
+        }
+
+        .operator-image {
+            width: 450px;
+            height: 750px;
+            position: relative;
+            filter: drop-shadow(0 25px 50px rgba(0,0,0,0.7));
+        }
+
+        .helmet {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 120px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 50%, #333 100%);
+            border-radius: 60px 60px 25px 25px;
+            border: 3px solid #444;
+            box-shadow: 
+                inset 0 0 20px rgba(0,0,0,0.5),
+                0 10px 20px rgba(0,0,0,0.6);
+        }
+
+        .helmet-details {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid #555;
+            border-radius: 50px 50px 20px 20px;
+        }
+
+        .visor {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 65px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #222 30%, #111 70%, #000 100%);
+            border-radius: 12px;
+            border: 2px solid #333;
+            box-shadow: 
+                inset 0 0 15px rgba(0,0,0,0.8),
+                0 0 10px rgba(0,150,255,0.2);
+        }
+
+        .visor-reflection {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 25px;
+            height: 15px;
+            background: linear-gradient(45deg, rgba(255,255,255,0.4) 0%, transparent 100%);
+            border-radius: 8px;
+        }
+
+        .eyes {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 25px;
+        }
+
+        .eye {
+            width: 12px;
+            height: 6px;
+            background: radial-gradient(ellipse, #ff4444 0%, #cc0000 100%);
+            border-radius: 6px;
+            box-shadow: 
+                0 0 15px #ff4444,
+                0 0 5px #ff0000;
+            animation: eyeGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes eyeGlow {
+            0%, 100% { box-shadow: 0 0 15px #ff4444, 0 0 5px #ff0000; }
+            50% { box-shadow: 0 0 25px #ff6666, 0 0 10px #ff3333; }
+        }
+
+        .headset {
+            position: absolute;
+            top: 30px;
+            left: -15px;
+            width: 25px;
+            height: 60px;
+            background: linear-gradient(135deg, #333 0%, #222 50%, #111 100%);
+            border-radius: 12px;
+            border: 2px solid #444;
+        }
+
+        .headset.right {
+            right: -15px;
+            left: auto;
+        }
+
+        .body {
+            position: absolute;
+            top: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 220px;
+            height: 320px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 50%, #222 100%);
+            border-radius: 25px;
+            border: 3px solid #444;
+            box-shadow: 
+                inset 0 0 30px rgba(0,0,0,0.5),
+                0 15px 30px rgba(0,0,0,0.6);
+        }
+
+        .tactical-vest {
+            position: absolute;
+            top: 20px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            background: linear-gradient(135deg, #333 0%, #222 50%, #1a1a1a 100%);
+            border-radius: 20px;
+            border: 2px solid #555;
+        }
+
+        .vest-straps {
+            position: absolute;
+            top: 30px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .vest-strap {
+            height: 4px;
+            background: linear-gradient(to right, #444 0%, #666 50%, #444 100%);
+            margin: 20px 0;
+            border-radius: 2px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .vest-pouches {
+            position: absolute;
+            bottom: 40px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .pouch {
+            width: 35px;
+            height: 25px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+            border-radius: 5px;
+            border: 1px solid #555;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
+        }
+
+        .shoulders {
+            position: absolute;
+            top: 170px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 40px;
+        }
+
+        .shoulder {
+            position: absolute;
+            top: 0;
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border-radius: 20px;
+            border: 2px solid #444;
+        }
+
+        .shoulder.left { left: 30px; }
+        .shoulder.right { right: 30px; }
+
+        .arms {
+            position: absolute;
+            top: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 150px;
+        }
+
+        .arm {
+            position: absolute;
+            top: 0;
+            width: 50px;
+            height: 150px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border-radius: 25px;
+            border: 2px solid #444;
+        }
+
+        .arm.left { 
+            left: 0; 
+            transform: rotate(-10deg);
+            transform-origin: top center;
+        }
+        
+        .arm.right { 
+            right: 0;
+            transform: rotate(15deg);
+            transform-origin: top center;
+        }
+
+        .legs {
+            position: absolute;
+            top: 500px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 220px;
+        }
+
+        .leg {
+            position: absolute;
+            width: 60px;
+            height: 220px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 50%, #222 100%);
+            border-radius: 30px;
+            border: 3px solid #444;
+            box-shadow: 
+                inset 0 0 20px rgba(0,0,0,0.5),
+                0 10px 20px rgba(0,0,0,0.6);
+        }
+
+        .leg.left { left: 40px; }
+        .leg.right { right: 40px; }
+
+        .knee-pad {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 45px;
+            height: 60px;
+            background: linear-gradient(135deg, #333 0%, #222 50%, #111 100%);
+            border-radius: 15px;
+            border: 2px solid #555;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .boot {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 35px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 50%, #222 100%);
+            border-radius: 10px 10px 25px 25px;
+            border: 2px solid #444;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+        }
+
+        .shield {
+            position: absolute;
+            top: 250px;
+            left: 75%;
+            transform: translate(-50%, 0) rotate(-5deg);
+            width: 140px;
+            height: 200px;
+            background: linear-gradient(135deg, #404040 0%, #2a2a2a 30%, #555 60%, #333 100%);
+            border-radius: 20px;
+            border: 4px solid #666;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 10;
+            box-shadow: 
+                inset 0 0 30px rgba(255,255,255,0.1),
+                0 15px 40px rgba(0,0,0,0.7),
+                0 0 20px rgba(0,150,255,0.1);
+        }
+
+        .shield:hover {
+            transform: translate(-50%, 0) rotate(-5deg) scale(1.05);
+            box-shadow: 
+                inset 0 0 30px rgba(255,255,255,0.2),
+                0 20px 50px rgba(0,0,0,0.8),
+                0 0 30px rgba(0,150,255,0.3);
+        }
+
+        .shield-frame {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 3px solid #777;
+            border-radius: 15px;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%);
+        }
+
+        .shield-window {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 65px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 30%, #222 70%, #111 100%);
+            border-radius: 10px;
+            border: 3px solid #555;
+            box-shadow: 
+                inset 0 0 20px rgba(0,0,0,0.9),
+                0 0 15px rgba(0,150,255,0.2);
+            overflow: hidden;
+        }
+
+        .shield-window-inner {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            border: 1px solid #333;
+            border-radius: 6px;
+        }
+
+        .shield-reflection {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .shield-scratches {
+            position: absolute;
+            top: 20px;
+            left: 12px;
+            width: 30px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            transform: rotate(15deg);
+            border-radius: 1px;
+        }
+
+        .shield-scratches::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 3px;
+            width: 20px;
+            height: 1px;
+            background: rgba(255,255,255,0.08);
+            transform: rotate(-30deg);
+            border-radius: 1px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.2); }
+        }
+
+        .tactical-light {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 15px;
+            background: linear-gradient(135deg, #8b4513 0%, #654321 50%, #4a2c17 100%);
+            border-radius: 6px;
+            border: 2px solid #654321;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
+        }
+
+        .tactical-light::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 2px;
+            bottom: 2px;
+            background: linear-gradient(135deg, #a0522d 0%, #8b4513 100%);
+            border-radius: 3px;
+        }
+
+        .handle-grips {
+            position: absolute;
+            left: -8px;
+            top: 60px;
+            bottom: 60px;
+            width: 16px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 50%, #1a1a1a 100%);
+            border-radius: 8px;
+            border: 2px solid #444;
+        }
+
+        .handle-grips::after {
+            content: '';
+            position: absolute;
+            right: -16px;
+            top: 0;
+            bottom: 0;
+            width: 16px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 50%, #1a1a1a 100%);
+            border-radius: 8px;
+            border: 2px solid #444;
+        }
+
+        .background-effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            10%, 90% { opacity: 1; }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        .particle:nth-child(1) { top: 15%; left: 8%; animation-delay: 0s; }
+        .particle:nth-child(2) { top: 65%; left: 92%; animation-delay: 2.5s; }
+        .particle:nth-child(3) { top: 85%; left: 15%; animation-delay: 5s; }
+        .particle:nth-child(4) { top: 25%; left: 85%; animation-delay: 1.5s; }
+        .particle:nth-child(5) { top: 45%; left: 65%; animation-delay: 3.5s; }
+        .particle:nth-child(6) { top: 75%; left: 35%; animation-delay: 4s; }
+        .particle:nth-child(7) { top: 35%; left: 25%; animation-delay: 6s; }
+        .particle:nth-child(8) { top: 55%; left: 75%; animation-delay: 0.5s; }
+
+        .smoke-effect {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: linear-gradient(to top, rgba(50,50,50,0.3) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .game-title { font-size: 52px; letter-spacing: 6px; gap: 15px; }
+            .tom-clancy { font-size: 20px; letter-spacing: 2px; }
+            .operator-image { width: 350px; height: 600px; }
+            .shield { width: 110px; height: 160px; left: 70%; }
+            .body { width: 170px; height: 250px; }
+            .helmet { width: 110px; height: 95px; }
+            .legs { width: 160px; height: 180px; top: 420px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="flash-overlay" id="flashOverlay"></div>
+    
+    <div class="background-effects">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="smoke-effect"></div>
+    </div>
+
+    <div class="container">
+        <div class="logo">
+            <div class="tom-clancy">TOM CLANCY'S</div>
+            <div class="game-title">
+                <span class="rainbow-six">RAINBOW SIX</span>
+                <div class="divider"></div>
+                <span>SIEGE</span>
+            </div>
+        </div>
+
+        <div class="operator">
+            <div class="operator-image">
+                <div class="shoulders">
+                    <div class="shoulder left"></div>
+                    <div class="shoulder right"></div>
+                </div>
+                
+                <div class="arms">
+                    <div class="arm left"></div>
+                    <div class="arm right"></div>
+                </div>
+
+                <div class="helmet">
+                    <div class="helmet-details"></div>
+                    <div class="headset left"></div>
+                    <div class="headset right"></div>
+                    <div class="visor">
+                        <div class="visor-reflection"></div>
+                        <div class="shield-scratches"></div>
+                        <div class="eyes">
+                            <div class="eye"></div>
+                            <div class="eye"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="body">
+                    <div class="tactical-vest">
+                        <div class="vest-straps">
+                            <div class="vest-strap"></div>
+                            <div class="vest-strap"></div>
+                            <div class="vest-strap"></div>
+                            <div class="vest-strap"></div>
+                        </div>
+                        <div class="vest-pouches">
+                            <div class="pouch"></div>
+                            <div class="pouch"></div>
+                            <div class="pouch"></div>
+                            <div class="pouch"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="legs">
+                    <div class="leg left">
+                        <div class="knee-pad"></div>
+                        <div class="boot"></div>
+                    </div>
+                    <div class="leg right">
+                        <div class="knee-pad"></div>
+                        <div class="boot"></div>
+                    </div>
+                </div>
+
+                <div class="shield" id="tacticalShield" onclick="flashBang()">
+                    <div class="shield-frame">
+                        <div class="shield-window">
+                            <div class="shield-window-inner"></div>
+                            <div class="shield-reflection"></div>
+                            <div class="shield-scratches"></div>
+                        </div>
+                        <div class="tactical-light"></div>
+                        <div class="handle-grips"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function flashBang() {
+            const overlay = document.getElementById('flashOverlay');
+            const shield = document.getElementById('tacticalShield');
+            
+            // Add click effect to shield
+            shield.style.transform = 'translate(-50%, 0) rotate(-5deg) scale(0.95)';
+            
+            // Show flash
+            overlay.classList.add('active');
+            
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                shield.style.transform = 'translate(-50%, 0) rotate(-5deg) scale(1)';
+            }, 2000);
+        }
+
+        // Enhanced eye tracking with smoother movement
+        document.addEventListener('mousemove', (e) => {
+            const eyes = document.querySelectorAll('.eye');
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            
+            eyes.forEach(eye => {
+                const rect = eye.getBoundingClientRect();
+                const eyeX = rect.left + rect.width / 2;
+                const eyeY = rect.top + rect.height / 2;
+                
+                const angle = Math.atan2(mouseY - eyeY, mouseX - eyeX);
+                const distance = Math.min(4, Math.sqrt(Math.pow(mouseX - eyeX, 2) + Math.pow(mouseY - eyeY, 2)) / 120);
+                
+                const offsetX = Math.cos(angle) * distance;
+                const offsetY = Math.sin(angle) * distance;
+                
+                eye.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+                eye.style.transition = 'transform 0.1s ease';
+            });
+        });
+
+        // Add subtle breathing animation to the operator
+        let breatheDirection = 1;
+        let breatheAmount = 0;
+        
+        function breatheAnimation() {
+            breatheAmount += breatheDirection * 0.02;
+            if (breatheAmount >= 1 || breatheAmount <= 0) {
+                breatheDirection *= -1;
+            }
+            
+            const body = document.querySelector('.body');
+            const scale = 1 + (breatheAmount * 0.005);
+            body.style.transform = `translateX(-50%) scale(${scale})`;
+            
+            requestAnimationFrame(breatheAnimation);
+        }
+        
+        breatheAnimation();
+    </script>
+</body>
+</html>
